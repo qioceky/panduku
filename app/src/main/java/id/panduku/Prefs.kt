@@ -12,6 +12,7 @@ object Prefs {
     const val PROVIDER_GROK = "grok"
 
     const val THEME_KREM = "krem"
+    const val THEME_KERTAS = "kertas"
     const val THEME_KACA = "kaca"
     const val THEME_GELAP = "gelap"
     const val THEME_PUTIH = "putih"
@@ -67,7 +68,7 @@ object Prefs {
     }
 
     // ---- Tampilan floating ----
-    fun panelTheme(ctx: Context): String = sp(ctx).getString("panel_theme", THEME_KACA) ?: THEME_KACA
+    fun panelTheme(ctx: Context): String = sp(ctx).getString("panel_theme", THEME_KERTAS) ?: THEME_KERTAS
     fun setPanelTheme(ctx: Context, v: String) = sp(ctx).edit().putString("panel_theme", v).apply()
 
     /** 30..100 persen. */

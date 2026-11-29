@@ -10,38 +10,44 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 
-/** Helper tampilan programatik bergaya soft-neobrutalism: latar krem, kartu putih
- *  berbingkai hitam, tombol kuning/teal dengan teks hitam tebal. */
+/** Helper tampilan programatik bergaya PAPER SOFT: latar kertas krem hangat,
+ *  kartu putih kertas membulat dengan tepi tipis warna pasir + bayangan lembut,
+ *  tinta cokelat-abu hangat (bukan hitam pekat), aksen sage & mentega pastel,
+ *  judul serif. Tanpa border hitam tebal khas neobrutalism. */
 object Ui {
-    val INK: Int = Color.parseColor("#141414")
-    val CREAM: Int = Color.parseColor("#F7F3E8")
-    val YELLOW: Int = Color.parseColor("#FFD93D")
-    val TEAL: Int = Color.parseColor("#0E7C66")
-    val WHITE: Int = Color.WHITE
-    val MUTED: Int = Color.parseColor("#5A5A5A")
+    val INK: Int = Color.parseColor("#38322B")      // tinta hangat
+    val CREAM: Int = Color.parseColor("#FAF5EC")    // kertas
+    val CARD: Int = Color.parseColor("#FFFDF8")     // putih kertas
+    val BORDER: Int = Color.parseColor("#E9E0CF")   // tepi pasir
+    val ACCENT: Int = Color.parseColor("#A8C3A0")   // sage pastel (tombol utama)
+    val ACCENT_DARK: Int = Color.parseColor("#5F7A5E")
+    val YELLOW: Int = Color.parseColor("#F2D492")   // mentega pastel (sorotan/gelembung)
+    val TEAL: Int = Color.parseColor("#6FA8A0")     // teal berdebu (grafik)
+    val WHITE: Int = CARD
+    val MUTED: Int = Color.parseColor("#8A8175")
 
     fun dp(ctx: Context, v: Int): Int = (v * ctx.resources.displayMetrics.density).toInt()
 
-    fun cardBg(ctx: Context, fill: Int = WHITE, radiusDp: Int = 10, strokeDp: Int = 2): GradientDrawable =
+    fun cardBg(ctx: Context, fill: Int = CARD, radiusDp: Int = 16, strokeDp: Int = 1): GradientDrawable =
         GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             setColor(fill)
             cornerRadius = dp(ctx, radiusDp).toFloat()
-            setStroke(dp(ctx, strokeDp), INK)
+            setStroke(dp(ctx, strokeDp), BORDER)
         }
 
     fun title(ctx: Context, text: String, sizeSp: Float = 24f): TextView = TextView(ctx).apply {
         this.text = text
         textSize = sizeSp
         setTextColor(INK)
-        typeface = Typeface.DEFAULT_BOLD
+        typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
     }
 
     fun label(ctx: Context, text: String): TextView = TextView(ctx).apply {
         this.text = text
         textSize = 14f
         setTextColor(INK)
-        typeface = Typeface.DEFAULT_BOLD
+        typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
         setPadding(0, dp(ctx, 12), 0, dp(ctx, 4))
     }
 
@@ -63,7 +69,7 @@ object Ui {
             textSize = 14f
             setTextColor(INK)
             setHintTextColor(MUTED)
-            background = cardBg(ctx, WHITE, 8, 1)
+            background = cardBg(ctx, CARD, 12, 1)
             setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10))
             if (multiLine) {
                 minLines = 3
@@ -78,13 +84,14 @@ object Ui {
             ).apply { topMargin = dp(ctx, 2) }
         }
 
-    fun button(ctx: Context, text: String, fill: Int = YELLOW, textColor: Int = INK): Button = Button(ctx).apply {
+    fun button(ctx: Context, text: String, fill: Int = ACCENT, textColor: Int = INK): Button = Button(ctx).apply {
         this.text = text
         textSize = 14f
         setTextColor(textColor)
         typeface = Typeface.DEFAULT_BOLD
         isAllCaps = false
-        background = cardBg(ctx, fill, 8, 2)
+        background = cardBg(ctx, fill, 14, 1)
+        elevation = dp(ctx, 2).toFloat()
         setPadding(dp(ctx, 14), dp(ctx, 10), dp(ctx, 14), dp(ctx, 10))
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
@@ -94,7 +101,8 @@ object Ui {
     fun card(ctx: Context): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         background = cardBg(ctx)
-        setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 14))
+        elevation = dp(ctx, 3).toFloat()
+        setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 16), dp(ctx, 16))
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(ctx, 14) }

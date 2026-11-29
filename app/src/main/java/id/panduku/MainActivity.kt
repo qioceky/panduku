@@ -30,7 +30,7 @@ import java.net.URL
  *  (transparan/kaca), gaya jawaban, riwayat, pengingat, dan cek pembaruan. */
 class MainActivity : ComponentActivity() {
 
-    companion object { const val CURRENT_VERSION = "1.1.0" }
+    companion object { const val CURRENT_VERSION = "1.2.0" }
 
     private lateinit var statusView: TextView
     private lateinit var statsView: TextView
@@ -214,12 +214,12 @@ class MainActivity : ComponentActivity() {
         // ---- Tampilan floating ----
         val lookCard = Ui.card(ctx)
         lookCard.addView(Ui.label(ctx, "Tampilan Floating (Transparan / Kaca)"))
-        lookCard.addView(Ui.muted(ctx, "Tema Kaca = putih transparan tembus pandang. Blur belakang butuh Android 12+ dan dukungan perangkat; bila tidak didukung, panel tetap transparan tanpa blur."))
+        lookCard.addView(Ui.muted(ctx, "Tema Kertas = gaya paper soft (krem hangat, tepi pasir). Tema Kaca = putih transparan tembus pandang. Blur belakang butuh Android 12+ dan dukungan perangkat; bila tidak didukung, panel tetap transparan tanpa blur."))
         choiceRow(
             lookCard,
             listOf(
-                Prefs.THEME_KACA to "Kaca", Prefs.THEME_PUTIH to "Putih",
-                Prefs.THEME_KREM to "Krem", Prefs.THEME_GELAP to "Gelap"
+                Prefs.THEME_KERTAS to "Kertas", Prefs.THEME_KACA to "Kaca",
+                Prefs.THEME_PUTIH to "Putih", Prefs.THEME_GELAP to "Gelap"
             ),
             themeButtons
         ) { id -> Prefs.setPanelTheme(ctx, id); refreshStatus() }

@@ -114,15 +114,15 @@ class FloatingService : Service() {
     private fun themeColors(): ThemeColors {
         val op = Prefs.panelOpacity(this)
         return when (Prefs.panelTheme(this)) {
-            Prefs.THEME_KREM -> ThemeColors(
-                withAlpha(Ui.CREAM, op), withAlpha(Ui.WHITE, maxOf(op, 85)), Ui.INK, Ui.MUTED, Ui.INK
+            Prefs.THEME_KERTAS, Prefs.THEME_KREM -> ThemeColors(
+                withAlpha(Ui.CREAM, op), withAlpha(Ui.CARD, maxOf(op, 88)), Ui.INK, Ui.MUTED, Ui.BORDER
             )
             Prefs.THEME_GELAP -> ThemeColors(
                 withAlpha(Color.parseColor("#141414"), op), withAlpha(Color.parseColor("#2A2A2A"), maxOf(op, 80)),
                 Color.WHITE, Color.parseColor("#CCCCCC"), Color.parseColor("#888888")
             )
             Prefs.THEME_PUTIH -> ThemeColors(
-                withAlpha(Color.WHITE, op), withAlpha(Color.WHITE, maxOf(op, 85)), Ui.INK, Ui.MUTED, Ui.INK
+                withAlpha(Color.WHITE, op), withAlpha(Color.WHITE, maxOf(op, 85)), Ui.INK, Ui.MUTED, Ui.BORDER
             )
             else -> ThemeColors( // kaca
                 withAlpha(Color.WHITE, op), withAlpha(Color.WHITE, minOf(op + 15, 95)), Ui.INK, Ui.MUTED,
@@ -191,9 +191,9 @@ class FloatingService : Service() {
             text = "P"
             textSize = 20f
             setTextColor(Ui.INK)
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD)
             gravity = Gravity.CENTER
-            background = glassBg(withAlpha(Ui.YELLOW, Prefs.bubbleOpacity(this@FloatingService)), size / 2, Ui.INK, 2)
+            background = glassBg(withAlpha(Ui.YELLOW, Prefs.bubbleOpacity(this@FloatingService)), size / 2, Ui.BORDER, 1)
             layoutParams = LinearLayout.LayoutParams(Ui.dp(this@FloatingService, size), Ui.dp(this@FloatingService, size))
         }
         val params = WindowManager.LayoutParams(
@@ -269,7 +269,7 @@ class FloatingService : Service() {
             text = "PanduKu"
             textSize = 18f
             setTextColor(th.ink)
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         header.addView(titleView)
@@ -373,7 +373,7 @@ class FloatingService : Service() {
             setTextColor(Ui.INK)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
             isAllCaps = false
-            background = glassBg(Ui.YELLOW, 10, Ui.INK, 2)
+            background = glassBg(Ui.ACCENT, 14, Ui.BORDER, 1)
             setPadding(Ui.dp(ctx, 14), Ui.dp(ctx, 10), Ui.dp(ctx, 14), Ui.dp(ctx, 10))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT

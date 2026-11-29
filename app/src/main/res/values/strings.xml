@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PanduKu</string>
+    <string name="accessibility_service_label">PanduKu — Baca Layar</string>
+    <string name="accessibility_service_desc">Membaca teks yang tampil di layar agar PanduKu bisa memberi petunjuk belajar, ringkasan, dan terjemahan. PanduKu tidak menekan tombol atau mengisi jawaban untukmu.</string>
+</resources>

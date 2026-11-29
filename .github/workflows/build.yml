@@ -1,0 +1,103 @@
+name: build-panduku
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: "Install SDK packages (compileSdk 35)"
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'app/build.gradle') }}
+
+      # PanduKu: keystore tetap (JKS) dari secret sejak rilis pertama.
+      - name: Pulihkan keystore tetap dari secret
+        env:
+          PANDUKU_KEYSTORE_BASE64: ${{ secrets.PANDUKU_KEYSTORE_BASE64 }}
+          PANDUKU_KEYSTORE_PASSWORD: ${{ secrets.PANDUKU_KEYSTORE_PASSWORD }}
+          PANDUKU_KEY_ALIAS: ${{ secrets.PANDUKU_KEY_ALIAS }}
+          PANDUKU_KEY_PASSWORD: ${{ secrets.PANDUKU_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PANDUKU_KEYSTORE_BASE64:-}" ]; then
+            echo "::error::Secret PANDUKU_KEYSTORE_BASE64 belum diisi — build dibatalkan agar tidak bertanda tangan acak."
+            exit 1
+          fi
+          mkdir -p "$HOME/.android"
+          printf '%s' "$PANDUKU_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/panduku.keystore"
+          test -s "$HOME/.android/panduku.keystore"
+          {
+            echo "PANDUKU_STORE_FILE=$HOME/.android/panduku.keystore"
+            echo "PANDUKU_STORE_PASSWORD=$PANDUKU_KEYSTORE_PASSWORD"
+            echo "PANDUKU_KEY_ALIAS=$PANDUKU_KEY_ALIAS"
+            echo "PANDUKU_KEY_PASSWORD=$PANDUKU_KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+          echo "Keystore tetap dipulihkan ($(stat -c%s "$HOME/.android/panduku.keystore") byte)."
+
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Verifikasi APK (paket, versi, sidik jari, komponen)
+        env:
+          EXPECTED_SHA256: "A1B1B35E8146B5FEE2F4E8E5E5E2C9F2D781EDD25FEE74E3336514F7F1E8EE4B"
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
+          test -n "$APK"
+          echo "APK: $APK"
+          ls -lh "$APK"
+          sha256sum "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK" | head -3
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK" | grep -q "package: name='id.panduku'"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions "$APK" || true
+          echo "--- komponen terdaftar ---"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump xmltree "$APK" --file AndroidManifest.xml | grep -E "E: (activity|service)" -A1 | head -40 || true
+          APKSIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          echo "--- apksigner verify ---"
+          "$APKSIGNER" verify --print-certs "$APK"
+          FP=$("$APKSIGNER" verify --print-certs "$APK" | grep -i "SHA-256 digest" | head -1 | awk '{print $NF}' | tr -d ':' | tr 'a-f' 'A-F')
+          echo "Fingerprint SHA-256: $FP"
+          test -n "$FP"
+          if [ "$FP" != "$EXPECTED_SHA256" ]; then
+            echo "::error::Fingerprint ($FP) tidak cocok dengan keystore yang di-pin ($EXPECTED_SHA256)."
+            exit 1
+          fi
+          echo "Fingerprint COCOK dengan keystore yang di-pin."
+
+      - name: Terbitkan APK ke GitHub Release v1.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
+          test -n "$APK"
+          cp "$APK" PanduKu-v1.0.0.apk
+          sha256sum PanduKu-v1.0.0.apk > PanduKu-v1.0.0.apk.sha256
+          cat PanduKu-v1.0.0.apk.sha256
+          if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload v1.0.0 PanduKu-v1.0.0.apk PanduKu-v1.0.0.apk.sha256 --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create v1.0.0 PanduKu-v1.0.0.apk PanduKu-v1.0.0.apk.sha256 --repo "$GITHUB_REPOSITORY" --title "PanduKu v1.0.0" --notes "Pemandu belajar floating tahap 1: API key sendiri (Gemini/ChatGPT/Grok), panel floating, baca layar via aksesibilitas, petunjuk bertahap, chat foto, ringkas, translate, mode web. Hanya membaca dan memberi petunjuk — tidak menekan/mengisi jawaban. Layar login tidak diproses."
+          fi
+          gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" --json url,tagName,assets

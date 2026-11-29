@@ -1,6 +1,10 @@
 package id.panduku
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
+import android.speech.RecognizerIntent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -25,6 +29,15 @@ class ChatActivity : ComponentActivity() {
     private lateinit var previewView: ImageView
     private var imageBase64: String? = null
     private var busy = false
+
+    private val voiceInput = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val texts = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+        val spoken = texts?.firstOrNull().orEmpty()
+        if (spoken.isNotBlank()) {
+            val cur = inputView.text.toString()
+            inputView.setText(if (cur.isBlank()) spoken else "$cur $spoken")
+        }
+    }
 
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri == null) return@registerForActivityResult
@@ -67,6 +80,17 @@ class ChatActivity : ComponentActivity() {
         root.addView(Ui.button(ctx, "Pilih Foto", fill = Ui.WHITE).apply {
             setOnClickListener { pickImage.launch("image/*") }
         })
+        root.addView(Ui.button(ctx, "Input Suara", fill = Ui.WHITE).apply {
+            setOnClickListener {
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
+                    putExtra(RecognizerIntent.EXTRA_PROMPT, "Ucapkan pertanyaanmu")
+                }
+                try { voiceInput.launch(intent) }
+                catch (_: Exception) { toast("Input suara tidak tersedia di HP ini.") }
+            }
+        })
 
         val scroll = ScrollView(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -83,6 +107,20 @@ class ChatActivity : ComponentActivity() {
         inputView = Ui.input(ctx, "Tulis pertanyaanmu…", multiLine = true)
         root.addView(inputView)
         root.addView(Ui.button(ctx, "Kirim").apply { setOnClickListener { send() } })
+        root.addView(Ui.button(ctx, "Salin Percakapan", fill = Ui.WHITE).apply {
+            setOnClickListener {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("PanduKu Chat", historyView.text))
+                toast("Percakapan disalin.")
+            }
+        })
+        root.addView(Ui.button(ctx, "Bersihkan Percakapan", fill = Ui.WHITE).apply {
+            setOnClickListener {
+                historyView.text = "Belum ada percakapan."
+                imageBase64 = null
+                previewView.setImageBitmap(null)
+            }
+        })
 
         setContentView(root)
     }
@@ -118,6 +156,7 @@ class ChatActivity : ComponentActivity() {
             busy = false
             val cur = historyView.text.toString().replace("PanduKu: memproses…", "").trimEnd()
             historyView.text = cur + "\n\nPanduKu: " + (e?.let { "Gagal: $it" } ?: (t ?: "Tidak ada hasil."))
+            if (e == null && !t.isNullOrBlank()) History.add(this, "CHAT-FOTO", t)
         }
         inputView.setText("")
     }

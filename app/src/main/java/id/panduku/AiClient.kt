@@ -32,6 +32,7 @@ object AiClient {
             callback(null, "API key belum diisi. Isi dulu di aplikasi utama PanduKu.")
             return
         }
+        val fullSystem = system + Prefs.styleSuffix(ctx)
         val model = Prefs.model(ctx, provider)
         val timeoutMs = Prefs.timeoutSec(ctx) * 1000
         Thread {
@@ -39,12 +40,12 @@ object AiClient {
             for (key in keys) {
                 try {
                     val result = when (provider) {
-                        Prefs.PROVIDER_GEMINI -> callGemini(key, model, system, userText, imageBase64, imageMime, timeoutMs)
+                        Prefs.PROVIDER_GEMINI -> callGemini(key, model, fullSystem, userText, imageBase64, imageMime, timeoutMs)
                         Prefs.PROVIDER_GROK -> callOpenAiCompatible(
-                            "https://api.x.ai/v1/chat/completions", key, model, system, userText, imageBase64, imageMime, timeoutMs
+                            "https://api.x.ai/v1/chat/completions", key, model, fullSystem, userText, imageBase64, imageMime, timeoutMs
                         )
                         else -> callOpenAiCompatible(
-                            "https://api.openai.com/v1/chat/completions", key, model, system, userText, imageBase64, imageMime, timeoutMs
+                            "https://api.openai.com/v1/chat/completions", key, model, fullSystem, userText, imageBase64, imageMime, timeoutMs
                         )
                     }
                     if (result != null) {

@@ -85,19 +85,19 @@ jobs:
           fi
           echo "Fingerprint COCOK dengan keystore yang di-pin."
 
-      - name: Terbitkan APK ke GitHub Release v1.0.0
+      - name: Terbitkan APK ke GitHub Release v1.1.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
           test -n "$APK"
-          cp "$APK" PanduKu-v1.0.0.apk
-          sha256sum PanduKu-v1.0.0.apk > PanduKu-v1.0.0.apk.sha256
-          cat PanduKu-v1.0.0.apk.sha256
-          if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release upload v1.0.0 PanduKu-v1.0.0.apk PanduKu-v1.0.0.apk.sha256 --repo "$GITHUB_REPOSITORY" --clobber
+          cp "$APK" PanduKu-v1.1.0.apk
+          sha256sum PanduKu-v1.1.0.apk > PanduKu-v1.1.0.apk.sha256
+          cat PanduKu-v1.1.0.apk.sha256
+          if gh release view v1.1.0 --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload v1.1.0 PanduKu-v1.1.0.apk PanduKu-v1.1.0.apk.sha256 --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create v1.0.0 PanduKu-v1.0.0.apk PanduKu-v1.0.0.apk.sha256 --repo "$GITHUB_REPOSITORY" --title "PanduKu v1.0.0" --notes "Pemandu belajar floating tahap 1: API key sendiri (Gemini/ChatGPT/Grok), panel floating, baca layar via aksesibilitas, petunjuk bertahap, chat foto, ringkas, translate, mode web. Hanya membaca dan memberi petunjuk — tidak menekan/mengisi jawaban. Layar login tidak diproses."
+            gh release create v1.1.0 PanduKu-v1.1.0.apk PanduKu-v1.1.0.apk.sha256 --repo "$GITHUB_REPOSITORY" --title "PanduKu v1.1.0" --notes "PanduKu v1.1.0: tema floating transparan/kaca + slider opacity/blur, tab Latihan/Kartu/Teks/Riwayat, foto layar, bacakan hasil (TTS), riwayat + bagikan, grafik statistik, pengingat belajar harian, input suara di chat foto, ringkas/latihan dari halaman web, periksa pembaruan. Tetap hanya membaca dan memberi petunjuk — tidak menekan/mengisi jawaban, layar login tidak diproses."
           fi
-          gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" --json url,tagName,assets
+          gh release view v1.1.0 --repo "$GITHUB_REPOSITORY" --json url,tagName,assets

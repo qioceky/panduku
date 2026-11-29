@@ -62,8 +62,19 @@ class WebActivity : ComponentActivity() {
         root.addView(webView)
 
         val readBtn = Ui.button(ctx, "Baca Halaman & Minta Petunjuk")
-        readBtn.setOnClickListener { readPage() }
+        readBtn.setOnClickListener { readPage(Prompts.PAGE, "web") }
         root.addView(readBtn)
+
+        val webRow = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+        webRow.addView(Ui.button(ctx, "Ringkas Halaman", fill = Ui.WHITE).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = Ui.dp(ctx, 4) }
+            setOnClickListener { readPage(Prompts.SUMMARIZE, "ringkas") }
+        })
+        webRow.addView(Ui.button(ctx, "Latihan dari Halaman", fill = Ui.WHITE).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            setOnClickListener { readPage(Prompts.LATIHAN, "latihan") }
+        })
+        root.addView(webRow)
 
         val scroll = ScrollView(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -88,7 +99,7 @@ class WebActivity : ComponentActivity() {
         webView.loadUrl(url)
     }
 
-    private fun readPage() {
+    private fun readPage(prompt: String, statKey: String) {
         if (busy) return
         busy = true
         resultView.text = "Membaca halaman…"
@@ -107,14 +118,15 @@ class WebActivity : ComponentActivity() {
                 return@evaluateJavascript
             }
             resultView.text = "Halaman terbaca. Meminta petunjuk ke AI…"
-            Prefs.incStat(this, "web")
-            AiClient.ask(this, Prompts.PAGE, pageText) { t, e ->
+            Prefs.incStat(this, statKey)
+            AiClient.ask(this, prompt, pageText) { t, e ->
                 busy = false
                 resultView.text = when {
                     e != null -> "Gagal: $e"
                     t.isNullOrBlank() -> "Tidak ada hasil dari AI."
                     else -> t
                 }
+                if (e == null && !t.isNullOrBlank()) History.add(this, "WEB", t)
             }
         }
     }

@@ -10,21 +10,22 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 
-/** Helper tampilan programatik bergaya PAPER SOFT: latar kertas krem hangat,
- *  kartu putih kertas membulat dengan tepi tipis warna pasir + bayangan lembut,
- *  tinta cokelat-abu hangat (bukan hitam pekat), aksen sage & mentega pastel,
- *  judul serif. Tanpa border hitam tebal khas neobrutalism. */
+/** Helper tampilan programatik bergaya DARK SOFT (mockup D pilihan user):
+ *  latar gelap lembut #262A38, kartu #34394A membulat dengan tepi abu-biru tipis,
+ *  teks terang #F0F3F8, aksen mint #6EE7B7 dengan teks gelap di atasnya,
+ *  sans-serif tegas. Enak di mata, kontras jelas. */
 object Ui {
-    val INK: Int = Color.parseColor("#38322B")      // tinta hangat
-    val CREAM: Int = Color.parseColor("#FAF5EC")    // kertas
-    val CARD: Int = Color.parseColor("#FFFDF8")     // putih kertas
-    val BORDER: Int = Color.parseColor("#E9E0CF")   // tepi pasir
-    val ACCENT: Int = Color.parseColor("#A8C3A0")   // sage pastel (tombol utama)
-    val ACCENT_DARK: Int = Color.parseColor("#5F7A5E")
-    val YELLOW: Int = Color.parseColor("#F2D492")   // mentega pastel (sorotan/gelembung)
-    val TEAL: Int = Color.parseColor("#6FA8A0")     // teal berdebu (grafik)
+    val INK: Int = Color.parseColor("#F0F3F8")        // teks terang
+    val INK_DARK: Int = Color.parseColor("#14201A")   // teks di atas aksen mint
+    val CREAM: Int = Color.parseColor("#262A38")      // latar gelap lembut
+    val CARD: Int = Color.parseColor("#34394A")       // kartu gelap
+    val BORDER: Int = Color.parseColor("#5A6278")     // tepi abu-biru
+    val ACCENT: Int = Color.parseColor("#6EE7B7")     // mint (tombol utama/tab aktif)
+    val ACCENT_DARK: Int = Color.parseColor("#2FA37C")
+    val YELLOW: Int = ACCENT                          // sorotan = mint
+    val TEAL: Int = Color.parseColor("#5ED6C0")       // grafik
     val WHITE: Int = CARD
-    val MUTED: Int = Color.parseColor("#8A8175")
+    val MUTED: Int = Color.parseColor("#A5ACBE")
 
     fun dp(ctx: Context, v: Int): Int = (v * ctx.resources.displayMetrics.density).toInt()
 
@@ -40,14 +41,14 @@ object Ui {
         this.text = text
         textSize = sizeSp
         setTextColor(INK)
-        typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+        typeface = Typeface.DEFAULT_BOLD
     }
 
     fun label(ctx: Context, text: String): TextView = TextView(ctx).apply {
         this.text = text
         textSize = 14f
         setTextColor(INK)
-        typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+        typeface = Typeface.DEFAULT_BOLD
         setPadding(0, dp(ctx, 12), 0, dp(ctx, 4))
     }
 
@@ -84,10 +85,10 @@ object Ui {
             ).apply { topMargin = dp(ctx, 2) }
         }
 
-    fun button(ctx: Context, text: String, fill: Int = ACCENT, textColor: Int = INK): Button = Button(ctx).apply {
+    fun button(ctx: Context, text: String, fill: Int = ACCENT, textColor: Int = -1): Button = Button(ctx).apply {
         this.text = text
         textSize = 14f
-        setTextColor(textColor)
+        setTextColor(if (textColor != -1) textColor else if (fill == ACCENT) INK_DARK else INK)
         typeface = Typeface.DEFAULT_BOLD
         isAllCaps = false
         background = cardBg(ctx, fill, 14, 1)

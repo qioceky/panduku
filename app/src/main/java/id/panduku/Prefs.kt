@@ -68,7 +68,7 @@ object Prefs {
     }
 
     // ---- Tampilan floating ----
-    fun panelTheme(ctx: Context): String = sp(ctx).getString("panel_theme", THEME_KERTAS) ?: THEME_KERTAS
+    fun panelTheme(ctx: Context): String = sp(ctx).getString("panel_theme", THEME_GELAP) ?: THEME_GELAP
     fun setPanelTheme(ctx: Context, v: String) = sp(ctx).edit().putString("panel_theme", v).apply()
 
     /** 30..100 persen. */
@@ -121,6 +121,9 @@ object Prefs {
         if (custom.isNotBlank()) sb.append("\nInstruksi tambahan dari user: ").append(custom)
         return sb.toString()
     }
+
+    fun darkSoftMigrated(ctx: Context): Boolean = sp(ctx).getBoolean("dark_soft_migrated", false)
+    fun setDarkSoftMigrated(ctx: Context) = sp(ctx).edit().putBoolean("dark_soft_migrated", true).apply()
 
     // ---- Pengingat belajar ----
     fun reminderEnabled(ctx: Context): Boolean = sp(ctx).getBoolean("reminder_on", false)

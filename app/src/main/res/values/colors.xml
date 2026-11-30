@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg_cream">#FAF5EC</color>
-    <color name="ink">#38322B</color>
-    <color name="accent_yellow">#F2D492</color>
-    <color name="accent_teal">#6FA8A0</color>
-    <color name="ic_launcher_background">#FAF5EC</color>
+    <color name="bg_cream">#262A38</color>
+    <color name="ink">#F0F3F8</color>
+    <color name="accent_yellow">#6EE7B7</color>
+    <color name="accent_teal">#5ED6C0</color>
+    <color name="ic_launcher_background">#262A38</color>
 </resources>

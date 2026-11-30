@@ -85,19 +85,19 @@ jobs:
           fi
           echo "Fingerprint COCOK dengan keystore yang di-pin."
 
-      - name: Terbitkan APK ke GitHub Release v1.2.0
+      - name: Terbitkan APK ke GitHub Release v1.3.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           APK=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
           test -n "$APK"
-          cp "$APK" PanduKu-v1.2.0.apk
-          sha256sum PanduKu-v1.2.0.apk > PanduKu-v1.2.0.apk.sha256
-          cat PanduKu-v1.2.0.apk.sha256
-          if gh release view v1.2.0 --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release upload v1.2.0 PanduKu-v1.2.0.apk PanduKu-v1.2.0.apk.sha256 --repo "$GITHUB_REPOSITORY" --clobber
+          cp "$APK" PanduKu-v1.3.0.apk
+          sha256sum PanduKu-v1.3.0.apk > PanduKu-v1.3.0.apk.sha256
+          cat PanduKu-v1.3.0.apk.sha256
+          if gh release view v1.3.0 --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload v1.3.0 PanduKu-v1.3.0.apk PanduKu-v1.3.0.apk.sha256 --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create v1.2.0 PanduKu-v1.2.0.apk PanduKu-v1.2.0.apk.sha256 --repo "$GITHUB_REPOSITORY" --title "PanduKu v1.2.0" --notes "PanduKu v1.2.0: gaya PAPER SOFT di seluruh aplikasi (kertas krem hangat, kartu membulat tepi pasir + bayangan lembut, judul serif, aksen sage/mentega pastel, ikon baru) + tema floating Kertas. Fitur sama dengan v1.1.0. Tetap hanya membaca dan memberi petunjuk — tidak menekan/mengisi jawaban, layar login tidak diproses."
+            gh release create v1.3.0 PanduKu-v1.3.0.apk PanduKu-v1.3.0.apk.sha256 --repo "$GITHUB_REPOSITORY" --title "PanduKu v1.3.0" --notes "PanduKu v1.3.0: gaya DARK SOFT (mockup D pilihan user) di seluruh aplikasi — latar gelap lembut #262A38, kartu #34394A, aksen mint #6EE7B7, sans-serif, ikon baru; tema floating Gelap jadi default (Kaca/Putih/Kertas tetap tersedia). Fitur sama dengan v1.1.0. Tetap hanya membaca dan memberi petunjuk — tidak menekan/mengisi jawaban, layar login tidak diproses."
           fi
-          gh release view v1.2.0 --repo "$GITHUB_REPOSITORY" --json url,tagName,assets
+          gh release view v1.3.0 --repo "$GITHUB_REPOSITORY" --json url,tagName,assets

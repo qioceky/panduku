@@ -30,7 +30,7 @@ import java.net.URL
  *  (transparan/kaca), gaya jawaban, riwayat, pengingat, dan cek pembaruan. */
 class MainActivity : ComponentActivity() {
 
-    companion object { const val CURRENT_VERSION = "1.2.0" }
+    companion object { const val CURRENT_VERSION = "1.3.0" }
 
     private lateinit var statusView: TextView
     private lateinit var statsView: TextView
@@ -57,6 +57,10 @@ class MainActivity : ComponentActivity() {
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7)
+        }
+        if (!Prefs.darkSoftMigrated(this)) {
+            Prefs.setPanelTheme(this, Prefs.THEME_GELAP)
+            Prefs.setDarkSoftMigrated(this)
         }
         buildUi()
         loadPrefs()
@@ -214,12 +218,12 @@ class MainActivity : ComponentActivity() {
         // ---- Tampilan floating ----
         val lookCard = Ui.card(ctx)
         lookCard.addView(Ui.label(ctx, "Tampilan Floating (Transparan / Kaca)"))
-        lookCard.addView(Ui.muted(ctx, "Tema Kertas = gaya paper soft (krem hangat, tepi pasir). Tema Kaca = putih transparan tembus pandang. Blur belakang butuh Android 12+ dan dukungan perangkat; bila tidak didukung, panel tetap transparan tanpa blur."))
+        lookCard.addView(Ui.muted(ctx, "Tema Gelap = gaya Dark Soft (gelap lembut, aksen mint). Tema Kaca = putih transparan tembus pandang. Blur belakang butuh Android 12+ dan dukungan perangkat; bila tidak didukung, panel tetap transparan tanpa blur."))
         choiceRow(
             lookCard,
             listOf(
-                Prefs.THEME_KERTAS to "Kertas", Prefs.THEME_KACA to "Kaca",
-                Prefs.THEME_PUTIH to "Putih", Prefs.THEME_GELAP to "Gelap"
+                Prefs.THEME_GELAP to "Gelap", Prefs.THEME_KACA to "Kaca",
+                Prefs.THEME_PUTIH to "Putih", Prefs.THEME_KERTAS to "Kertas"
             ),
             themeButtons
         ) { id -> Prefs.setPanelTheme(ctx, id); refreshStatus() }
@@ -431,7 +435,9 @@ class MainActivity : ComponentActivity() {
 
         fun highlight(map: Map<String, android.widget.Button>, active: String) {
             map.forEach { (id, b) ->
-                b.background = Ui.cardBg(this, if (id == active) Ui.YELLOW else Ui.WHITE, 8, 2)
+                val isActive = id == active
+                b.background = Ui.cardBg(this, if (isActive) Ui.ACCENT else Ui.WHITE, 14, 1)
+                b.setTextColor(if (isActive) Ui.INK_DARK else Ui.INK)
             }
         }
         highlight(providerButtons, provider)

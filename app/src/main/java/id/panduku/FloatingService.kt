@@ -56,6 +56,7 @@ class FloatingService : Service() {
     private var secondaryRow: LinearLayout? = null
     private var secondaryA: Button? = null
     private var secondaryB: Button? = null
+    private val tabButtons = mutableMapOf<String, Button>()
     private var currentTab = "PANDU"
     private var busy = false
     private var tts: TextToSpeech? = null
@@ -115,17 +116,20 @@ class FloatingService : Service() {
         val op = Prefs.panelOpacity(this)
         return when (Prefs.panelTheme(this)) {
             Prefs.THEME_KERTAS, Prefs.THEME_KREM -> ThemeColors(
-                withAlpha(Ui.CREAM, op), withAlpha(Ui.CARD, maxOf(op, 88)), Ui.INK, Ui.MUTED, Ui.BORDER
+                withAlpha(Color.parseColor("#FAF5EC"), op), withAlpha(Color.parseColor("#FFFDF8"), maxOf(op, 88)),
+                Color.parseColor("#38322B"), Color.parseColor("#8A8175"), Color.parseColor("#E9E0CF")
             )
             Prefs.THEME_GELAP -> ThemeColors(
-                withAlpha(Color.parseColor("#141414"), op), withAlpha(Color.parseColor("#2A2A2A"), maxOf(op, 80)),
-                Color.WHITE, Color.parseColor("#CCCCCC"), Color.parseColor("#888888")
+                withAlpha(Ui.CREAM, op), withAlpha(Ui.CARD, maxOf(op, 85)),
+                Ui.INK, Ui.MUTED, Ui.BORDER
             )
             Prefs.THEME_PUTIH -> ThemeColors(
-                withAlpha(Color.WHITE, op), withAlpha(Color.WHITE, maxOf(op, 85)), Ui.INK, Ui.MUTED, Ui.BORDER
+                withAlpha(Color.WHITE, op), withAlpha(Color.WHITE, maxOf(op, 85)),
+                Color.parseColor("#38322B"), Color.parseColor("#8A8175"), Color.parseColor("#E9E0CF")
             )
             else -> ThemeColors( // kaca
-                withAlpha(Color.WHITE, op), withAlpha(Color.WHITE, minOf(op + 15, 95)), Ui.INK, Ui.MUTED,
+                withAlpha(Color.WHITE, op), withAlpha(Color.WHITE, minOf(op + 15, 95)),
+                Color.parseColor("#38322B"), Color.parseColor("#8A8175"),
                 withAlpha(Color.WHITE, 200)
             )
         }
@@ -190,10 +194,10 @@ class FloatingService : Service() {
         val tv = TextView(this).apply {
             text = "P"
             textSize = 20f
-            setTextColor(Ui.INK)
-            typeface = android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD)
+            setTextColor(Ui.INK_DARK)
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            background = glassBg(withAlpha(Ui.YELLOW, Prefs.bubbleOpacity(this@FloatingService)), size / 2, Ui.BORDER, 1)
+            background = glassBg(withAlpha(Ui.ACCENT, Prefs.bubbleOpacity(this@FloatingService)), size / 2, Ui.BORDER, 1)
             layoutParams = LinearLayout.LayoutParams(Ui.dp(this@FloatingService, size), Ui.dp(this@FloatingService, size))
         }
         val params = WindowManager.LayoutParams(
@@ -269,7 +273,7 @@ class FloatingService : Service() {
             text = "PanduKu"
             textSize = 18f
             setTextColor(th.ink)
-            typeface = android.graphics.Typeface.create(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD)
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         header.addView(titleView)
@@ -305,7 +309,9 @@ class FloatingService : Service() {
                 ).apply { topMargin = Ui.dp(ctx, 6) }
             }
             tabs.forEach { tab ->
-                row.addView(smallBtn(ctx, tab, th) { selectTab(tab) }.apply {
+                val tabBtn = smallBtn(ctx, tab, th) { selectTab(tab) }
+                tabButtons[tab] = tabBtn
+                row.addView(tabBtn.apply {
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                         marginEnd = Ui.dp(ctx, 4)
                     }
@@ -370,7 +376,7 @@ class FloatingService : Service() {
         val action = Button(ctx).apply {
             text = "Baca Layar & Minta Petunjuk"
             textSize = 14f
-            setTextColor(Ui.INK)
+            setTextColor(Ui.INK_DARK)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
             isAllCaps = false
             background = glassBg(Ui.ACCENT, 14, Ui.BORDER, 1)
@@ -453,6 +459,12 @@ class FloatingService : Service() {
 
     private fun selectTab(tab: String) {
         currentTab = tab
+        val th = themeColors()
+        tabButtons.forEach { (id, b) ->
+            val isActive = id == tab
+            b.background = glassBg(if (isActive) Ui.ACCENT else th.card, 8, th.stroke, 1)
+            b.setTextColor(if (isActive) Ui.INK_DARK else th.ink)
+        }
         actionButton?.text = when (tab) {
             "PANDU" -> "Baca Layar & Minta Petunjuk"
             "CHAT" -> "Kirim Chat"
